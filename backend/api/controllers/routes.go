@@ -7,13 +7,20 @@ import (
 
 	"github.com/SheetAble/SheetAble/backend/api/middlewares"
 	"github.com/gin-gonic/gin"
+	"github.com/gin-contrib/cors"
 
 	rice "github.com/GeertJohan/go.rice"
 )
 
 func (server *Server) SetupRouter() {
-	r := gin.New()
-	r.Use(gin.Recovery())
+	       r := gin.New()
+	       r.Use(gin.Recovery())
+	       r.Use(cors.New(cors.Config{
+		       AllowOrigins:     []string{"http://localhost:3001"},
+		       AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		       AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		       AllowCredentials: true,
+	       }))
 
 	// Health checks
 	r.GET("/health", func(c *gin.Context) {

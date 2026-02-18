@@ -30,6 +30,7 @@ const InteractiveForm = () => {
     composer: "",
     sheetName: "",
     releaseDate: "1999-12-31",
+    instruments: "",
   });
 
   const firstButtonOnClick = (e) => {
@@ -93,6 +94,18 @@ const InteractiveForm = () => {
                   placeholder="Composer"
                   onChange={handleChange}
                 />
+                <select
+                  className="name"
+                  name="instruments"
+                  value={requestData.instruments}
+                  onChange={handleChange}
+                  style={{ marginTop: "10px" }}
+                >
+                  <option value="">Select Instrument (optional)</option>
+                  <option value="guitar">Guitar</option>
+                  <option value="piano">Piano</option>
+                  <option value="violin">Violin</option>
+                </select>
               </label>
               <button
                 disabled={

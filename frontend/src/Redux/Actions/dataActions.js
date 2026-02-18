@@ -205,6 +205,9 @@ export const uploadSheet = (data, _callback) => (dispatch) => {
   bodyFormData.append("sheetName", data.sheetName);
   bodyFormData.append("composer", data.composer);
   bodyFormData.append("releaseDate", data.releaseDate);
+  if (data.instruments && data.instruments !== "") {
+    bodyFormData.append("instruments", data.instruments);
+  }
 
   axios
     .post("/upload", bodyFormData, {
@@ -306,14 +309,19 @@ export const deleteComposer = (name, _callback) => (dispatch) => {
     });
 };
 
-export const searchData = (searchValue, _callback) => (dispatch) => {
+export const searchData = (searchValue, instrument, _callback) => (dispatch) => {
+  const sv = searchValue === "" || searchValue === undefined ? "all" : encodeURIComponent(searchValue);
+  let url = `/search/${sv}`;
+  if (instrument && instrument !== "") {
+    url += `?instrument=${encodeURIComponent(instrument)}`;
+  }
   axios
-    .get(`/search/${searchValue}`)
+    .get(url)
     .then((res) => {
       _callback(res.data);
     })
     .catch((err) => {
-      if (err.request.status === 401) {
+      if (err.request && err.request.status === 401) {
         store.dispatch(logoutUser());
         window.location.href = "/login";
       }

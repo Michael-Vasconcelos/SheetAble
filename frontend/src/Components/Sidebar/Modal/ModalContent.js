@@ -9,11 +9,12 @@ import { uploadSheet, resetData } from "../../../Redux/Actions/dataActions";
 function ModalContent(props) {
   const [disabled, setDisabled] = useState(true);
 
-  const [requestData, setRequestData] = useState({
-    composer: "",
-    sheetName: "",
-    releaseDate: "1999-12-31",
-  });
+    const [requestData, setRequestData] = useState({
+      composer: "",
+      sheetName: "",
+      releaseDate: "1999-12-31",
+      instruments: "",
+    });
 
   const [uploadFile, setUploadFile] = useState(undefined);
 
@@ -74,6 +75,18 @@ function ModalContent(props) {
           name="composer"
           onChange={handleChange}
         />
+          <select
+            className="form-field"
+            name="instruments"
+            value={requestData.instruments}
+            onChange={handleChange}
+            style={{ marginTop: "10px", width: "100%", padding: "8px" }}
+          >
+            <option value="">Select Instrument (optional)</option>
+            <option value="guitar">Guitar</option>
+            <option value="piano">Piano</option>
+            <option value="violin">Violin</option>
+          </select>
       </form>
       <DragNDrop giveModalData={giveModalData} />
       <Button
