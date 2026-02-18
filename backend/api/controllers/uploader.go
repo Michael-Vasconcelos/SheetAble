@@ -81,6 +81,8 @@ func (server *Server) UploadFile(c *gin.Context) {
 	// Check if the file already exists
 	sheetName := uploadForm.SheetName
 	releaseDate := uploadForm.ReleaseDate
+	// read instruments directly from the form to avoid struct-field mismatches
+	instruments := c.PostForm("instruments")
 
 	fullpath, err := checkFile(uploadPath, sheetName)
 	if fullpath == "" || err != nil {
@@ -94,7 +96,7 @@ func (server *Server) UploadFile(c *gin.Context) {
 		return
 	}
 	defer theFile.Close()
-	err = createFile(uid, server, fullpath, theFile, comp, sheetName, releaseDate, uploadForm.InformationText)
+	err = createFile(uid, server, fullpath, theFile, comp, sheetName, releaseDate, uploadForm.InformationText, instruments)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
@@ -207,7 +209,7 @@ func checkComposer(path string, comp Comp) string {
 	return path
 }
 
-func createFile(uid uint32, server *Server, fullpath string, file multipart.File, comp Comp, sheetName string, releaseDate string, informationText string) error {
+func createFile(uid uint32, server *Server, fullpath string, file multipart.File, comp Comp, sheetName string, releaseDate string, informationText string, instruments string) error {
 	// Create database entry
 	sheet := models.Sheet{
 		SafeSheetName:   sanitize.Name(Unidecode(sheetName)),
@@ -217,6 +219,7 @@ func createFile(uid uint32, server *Server, fullpath string, file multipart.File
 		UploaderID:      uid,
 		ReleaseDate:     createDate(releaseDate),
 		InformationText: informationText,
+		Instruments:     instruments,
 	}
 	sheet.Prepare()
 

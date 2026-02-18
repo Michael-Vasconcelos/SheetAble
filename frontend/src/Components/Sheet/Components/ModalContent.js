@@ -26,6 +26,7 @@ function ModalContent(props) {
     composer: props.sheet.composer,
     sheetName: props.sheet.sheet_name,
     releaseDate: "1999-12-31",
+    instruments: props.sheet.instruments || "",
   });
 
   const [pdfChange, setPdfChange] = useState(false);
@@ -155,6 +156,18 @@ function ModalContent(props) {
           onChange={handleChange}
           value={requestData.composer}
         />
+        <select
+          className="form-field"
+          name="instruments"
+          value={requestData.instruments}
+          onChange={handleChange}
+          style={{ marginTop: "10px", width: "100%", padding: "8px" }}
+        >
+          <option value="">Select Instrument (optional)</option>
+          <option value="guitar">Guitar</option>
+          <option value="piano">Piano</option>
+          <option value="violin">Violin</option>
+        </select>
       </form>
       <div className="upload-container">
         <FilePond

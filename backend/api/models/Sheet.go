@@ -26,6 +26,7 @@ type Sheet struct {
 	CreatedAt       time.Time      `gorm:"default:CURRENT_TIMESTAMP" json:"created_at"`
 	UpdatedAt       time.Time      `gorm:"default:CURRENT_TIMESTAMP" json:"updated_at"`
 	Tags            pq.StringArray `gorm:"type:text[]" json:"tags"`
+	Instruments     string         `json:"instruments"`
 	InformationText string         `json:"information_text"`
 }
 
@@ -130,12 +131,25 @@ func (s *Sheet) List(db *gorm.DB, pagination Pagination, composer string) (*Pagi
 	return &pagination, nil
 }
 
-func SearchSheet(db *gorm.DB, searchValue string) []*Sheet {
+func SearchSheet(db *gorm.DB, searchValue string, instruments string) []*Sheet {
 
 	// Search for sheets with containing string
 	var sheets []*Sheet
-	searchValue = "%" + searchValue + "%"
-	db.Where("sheet_name LIKE ?", searchValue).Find(&sheets)
+	// If searchValue is empty, match all
+	if searchValue == "" {
+		if instruments != "" && instruments != "all" {
+			db.Where("instruments = ?", instruments).Find(&sheets)
+		} else {
+			db.Find(&sheets)
+		}
+	} else {
+		searchValue = "%" + searchValue + "%"
+		if instruments != "" && instruments != "all" {
+			db.Where("sheet_name LIKE ? AND instruments = ?", searchValue, instruments).Find(&sheets)
+		} else {
+			db.Where("sheet_name LIKE ?", searchValue).Find(&sheets)
+		}
+	}
 	return sheets
 }
 
